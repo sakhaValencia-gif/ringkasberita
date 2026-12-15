@@ -1,11 +1,21 @@
+# Tahap 1: pasang dependensi ke virtualenv
+FROM python:3.12-slim AS builder
+
+ENV PIP_NO_CACHE_DIR=1
+
+RUN python -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+RUN pip install streamlit httpx trafilatura
+
+# Tahap 2: image akhir
 FROM python:3.12-slim
 
 ENV PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1
+    PATH="/opt/venv/bin:$PATH"
 
 WORKDIR /srv
-RUN pip install streamlit httpx trafilatura
 
+COPY --from=builder /opt/venv /opt/venv
 COPY app/frontend.py app/ambil_berita.py ./
 
 RUN useradd --create-home appuser

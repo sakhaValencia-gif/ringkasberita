@@ -6,9 +6,15 @@ MONITORING := $(COMPOSE) -f docker/docker-compose.monitoring.yml
 KUBECTL ?= kubectl
 KUBE := "$(KUBECTL)" -n ringkasbencana
 
-.PHONY: help up down monitoring test k8s-deploy k8s-monitoring k8s-test k8s-status
+REGISTRY ?= ghcr.io/sakhavalencia-gif
+SERVICES := model-service backend frontend
+
+.PHONY: help build push images up down monitoring test k8s-deploy k8s-monitoring k8s-test k8s-status
 help:
-	@printf '%s\n' 'make up              Jalankan aplikasi dengan Docker Compose' \
+	@printf '%s\n' 'make build           Bangun image (Docker Compose)' \
+	  'make push            Tag dan push image ke $(REGISTRY) (perlu docker login ghcr.io)' \
+	  'make images          Tampilkan ukuran image' \
+	  'make up              Jalankan aplikasi dengan Docker Compose' \
 	  'make monitoring      Jalankan aplikasi, Prometheus, dan Grafana dengan Compose' \
 	  'make test            Uji inferensi dan pengambilan metrik dari port lokal' \
 	  'make down            Hentikan layanan Docker Compose' \
@@ -16,6 +22,19 @@ help:
 	  'make k8s-monitoring  Pasang Prometheus dan Grafana di klaster yang sama' \
 	  'make k8s-test        Uji inferensi dan monitoring di klaster kind' \
 	  'make k8s-status      Tampilkan pod, service, dan HPA'
+
+build:
+	$(COMPOSE) build
+
+# Login dulu: echo "$$GHCR_TOKEN" | docker login ghcr.io -u sakhavalencia-gif --password-stdin
+push: build
+	for s in $(SERVICES); do \
+	  docker tag ringkasbencana-$$s:latest $(REGISTRY)/ringkasberita-$$s:latest && \
+	  docker push $(REGISTRY)/ringkasberita-$$s:latest || exit 1; \
+	done
+
+images:
+	docker images 'ringkasbencana-*'
 
 up:
 	$(COMPOSE) up --build -d

@@ -62,7 +62,7 @@ if __name__ == "__main__":
     ok = [h for h in hasil if h[0] == 200]
     if ok:
         lat = [h[1] for h in ok]
-        print(f"latensi sukses (detik): rata-rata {sum(lat) / len(lat):.1f} | p95 {persentil(lat, 95):.1f} | maks {max(lat):.1f}")
+        print(f"latensi sukses (detik): rata-rata {sum(lat) / len(lat):.1f} | p95 {persentil(lat, 95):.1f} | p99 {persentil(lat, 99):.1f} | maks {max(lat):.1f}")
         inf = [h[2] for h in ok if h[2] is not None]
         if inf:
             print(f"waktu inferensi di server (ms): rata-rata {sum(inf) / len(inf):.0f}")
