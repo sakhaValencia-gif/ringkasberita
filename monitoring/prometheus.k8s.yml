@@ -1,0 +1,17 @@
+global:
+  scrape_interval: 5s
+  scrape_timeout: 4s
+
+scrape_configs:
+  - job_name: backend
+    dns_sd_configs:
+      - names: [backend-metrics.ringkasbencana.svc.cluster.local.]
+        type: A
+        port: 8000
+        refresh_interval: 5s
+  - job_name: model-service
+    dns_sd_configs:
+      - names: [model-service-metrics.ringkasbencana.svc.cluster.local.]
+        type: A
+        port: 8001
+        refresh_interval: 5s

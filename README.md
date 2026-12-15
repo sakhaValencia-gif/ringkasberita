@@ -3,6 +3,41 @@
 Proyek UAS Sistem Operasi untuk meringkas berita bencana berbahasa
 Indonesia menggunakan model AI yang dijalankan di sistem sendiri.
 
+## Demo aplikasi
+
+Dari WSL, buka direktori repo hasil clone. Dengan Docker Compose dan GNU Make
+tersedia, jalankan:
+
+```bash
+make up
+```
+
+Buka http://localhost:8501. Tempel teks berita, pilih panjang ringkasan, lalu
+jalankan peringkasan. Pada start pertama, model diunduh sebelum backend siap.
+Gunakan `docker compose -f docker/docker-compose.yml ps` untuk memantau status.
+Bisa juga pakai link artikel yang mengizinkan pengambilan konten.
+
+- `make monitoring` menambahkan Prometheus di http://localhost:9090/targets
+  dan Grafana di http://localhost:3000. Buka dashboard **RingkasBencana - Monitoring**.
+- `make test` menguji ringkasan, penolakan teks kosong, dan pencatatan metrik.
+- `make down` menghentikan layanan Compose.
+- Ikuti [panduan Kubernetes](k8s/README.md) untuk deploy ke kind dan mengamati
+  metrik per pod.
+
+Alur aplikasi: Streamlit → FastAPI backend → FastAPI model service → model
+peringkas. Prometheus mengambil metrik kedua API dan Grafana menampilkannya.
+
+## Catat evaluasi di MLflow
+
+```bash
+python -m mlops.log_evaluations
+mlflow server --backend-store-uri sqlite:///mlflow.db --host 127.0.0.1 --port 5000
+```
+
+Buka http://127.0.0.1:5000. Skrip mencatat hasil CSV evaluasi yang disimpan di
+repo. Skrip `python -m mlops.register_model` tersedia untuk mendaftarkan model
+ke registry secara lokal.
+
 ## Menjalankan proyek di WSL
 
 ```bash

@@ -20,6 +20,24 @@ jobs:
         run: python -m compileall -q app model experiments mlops monitoring
       - name: Cek skrip uji beban (assert persentil)
         run: python -c "import experiments.uji_beban"
+      - name: Jalankan tes pengambilan berita
+        run: |
+          python -m pip install pytest httpx trafilatura
+          python -m pytest app/test_ambil_berita.py
+
+  manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render manifest Kubernetes
+        run: |
+          kubectl kustomize k8s/ > /tmp/ringkasberita-app.yaml
+          kubectl kustomize monitoring/ > /tmp/ringkasberita-monitoring.yaml
+      - name: Validasi konfigurasi Prometheus Kubernetes
+        run: |
+          docker run --rm --entrypoint promtool \
+            -v "$GITHUB_WORKSPACE/monitoring/prometheus.k8s.yml:/etc/prometheus/prometheus.yml:ro" \
+            prom/prometheus:v3.5.0 check config /etc/prometheus/prometheus.yml
 
   build-docker:
     runs-on: ubuntu-latest

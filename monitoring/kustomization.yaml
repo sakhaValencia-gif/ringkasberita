@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ringkasbencana
+resources:
+  - kubernetes.yaml
+configMapGenerator:
+  - name: prometheus-config
+    files:
+      - prometheus.yml=prometheus.k8s.yml
+  - name: grafana-datasource
+    files:
+      - grafana/provisioning/datasources/prometheus.yml
+  - name: grafana-provider
+    files:
+      - grafana/provisioning/dashboards/dashboard.yml
+  - name: grafana-dashboard
+    files:
+      - grafana/dashboards/ringkasbencana.json
