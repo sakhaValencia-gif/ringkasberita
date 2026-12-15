@@ -1,0 +1,22 @@
+# Pengukuran 15 Des 2026, setelah uji beban 240 s (4 klien)
+NAME                                 READY   STATUS    RESTARTS      AGE
+pod/backend-5c4f6fbccb-w6nrw         1/1     Running   7 (27m ago)   3d20h
+pod/frontend-74d8f49579-2s6sb        1/1     Running   7 (27m ago)   3d20h
+pod/grafana-f876c6874-8lg6p          1/1     Running   0             26m
+pod/model-service-5968ccc85f-drmw4   1/1     Running   1 (27m ago)   52m
+pod/prometheus-6555b9fc5f-kdpg6      1/1     Running   0             26m
+
+NAME                                                REFERENCE                  TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/backend         Deployment/backend         cpu: 3%/70%   1         3         1          3d20h
+horizontalpodautoscaler.autoscaling/model-service   Deployment/model-service   cpu: 0%/60%   1         2         1          3d20h
+== pod/model-service-5968ccc85f-drmw4
+memory.peak: 1585717248
+anon 335765504
+file 1075630080
+file_mapped 949706752
+jumlah POST di log: 66
+
+# Catatan manual (dibaca dari terminal pukul 16.18, pod ini sudah dihapus HPA saat file ini dibuat)
+== pod/model-service-5968ccc85f-jqvgb (pod kedua dari HPA, umur sekitar 5 menit)
+memory.peak: 317673472
+jumlah POST di log: 0

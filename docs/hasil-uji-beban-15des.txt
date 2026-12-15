@@ -1,0 +1,4 @@
+jumlah request: 65 | per status: {200: 65}
+latensi sukses (detik): rata-rata 15.2 | p95 19.1 | p99 20.2 | maks 20.2
+waktu inferensi di server (ms): rata-rata 3907
+pod "uji-beban" deleted from ringkasbencana namespace
