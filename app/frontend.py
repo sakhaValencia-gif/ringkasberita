@@ -12,7 +12,8 @@ BACKEND_URL = os.getenv("BACKEND_URL", "http://127.0.0.1:8000")
 def ringkas(teks: str, mode: str):
     try:
         with st.spinner("Meringkas..."):
-            r = httpx.post(f"{BACKEND_URL}/summarize", json={"text": teks, "mode": mode}, timeout=90)
+            r = httpx.post(f"{BACKEND_URL}/summarize", json={"text": teks, "mode": mode},
+                           timeout=httpx.Timeout(195.0, connect=5.0))
         r.raise_for_status()
         hasil = r.json()
     except httpx.HTTPStatusError as e:
@@ -27,7 +28,9 @@ def ringkas(teks: str, mode: str):
     kol[0].metric("Kata awal", hasil["jumlah_kata_awal"])
     kol[1].metric("Kata ringkasan", hasil["jumlah_kata_ringkasan"])
     kol[2].metric("Waktu (ms)", hasil["waktu_inferensi_ms"])
-    if hasil["input_terpotong"]:
+    if hasil.get("chunking_digunakan"):
+        st.info("Artikel panjang diringkas per bagian, lalu hasilnya digabung menjadi satu ringkasan.")
+    elif hasil["input_terpotong"]:
         st.info("Berita lebih panjang dari batas model, jadi hanya bagian awalnya yang diringkas.")
 
 

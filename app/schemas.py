@@ -16,3 +16,4 @@ class SummarizeResponse(BaseModel):
     waktu_inferensi_ms: float
     input_tokens: int
     input_terpotong: bool
+    chunking_digunakan: bool = False

@@ -6,7 +6,7 @@ from fastapi import FastAPI
 
 from app.schemas import SummarizeRequest, SummarizeResponse
 from app.metrics import install_metrics
-from model.inference import MAX_INPUT_TOKENS, muat_model, ringkas
+from model.inference import MAX_INPUT_TOKENS, muat_model, ringkas, ringkas_chunking
 
 
 @asynccontextmanager
@@ -36,7 +36,9 @@ def summarize(request: SummarizeRequest):
     with app.state.lock:
         start = perf_counter()
         input_tokens = len(tokenizer.tokenize(request.text)) + tokenizer.num_special_tokens_to_add()
-        summary = ringkas(request.text, tokenizer, app.state.model,
+        pakai_chunking = input_tokens > MAX_INPUT_TOKENS
+        metode = ringkas_chunking if pakai_chunking else ringkas
+        summary = metode(request.text, tokenizer, app.state.model,
                           max_new_tokens=40 if request.mode == "pendek" else 80)
         elapsed = (perf_counter() - start) * 1000
     return SummarizeResponse(
@@ -44,5 +46,5 @@ def summarize(request: SummarizeRequest):
         jumlah_kata_awal=len(request.text.split()),
         jumlah_kata_ringkasan=len(summary.split()),
         waktu_inferensi_ms=round(elapsed, 2), input_tokens=input_tokens,
-        input_terpotong=input_tokens > MAX_INPUT_TOKENS,
+        input_terpotong=False, chunking_digunakan=pakai_chunking,
     )

@@ -52,11 +52,11 @@ def siapkan_input(token_ids, tokenizer):
     })
 
 
-def ringkas_chunking(teks, tokenizer, model):
+def ringkas_chunking(teks, tokenizer, model, *, max_new_tokens=MAX_NEW_TOKENS):
     kapasitas = MAX_INPUT_TOKENS - tokenizer.num_special_tokens_to_add()
     token_ids = tokenizer.convert_tokens_to_ids(tokenizer.tokenize(teks))
     if len(token_ids) <= kapasitas:
-        return ringkas(teks, tokenizer, model)
+        return ringkas(teks, tokenizer, model, max_new_tokens=max_new_tokens)
 
     token_khusus = set(tokenizer.all_special_ids)
     # Ringkas semua potongan, lalu ringkas gabungannya hingga menjadi satu hasil.
@@ -70,8 +70,8 @@ def ringkas_chunking(teks, tokenizer, model):
         token_ids = gabungan
 
     input_model = siapkan_input(token_ids, tokenizer)
-    return tokenizer.decode(generate_ringkasan(input_model, tokenizer, model),
-                            skip_special_tokens=True)
+    hasil = generate_ringkasan(input_model, tokenizer, model, max_new_tokens=max_new_tokens)
+    return tokenizer.decode(hasil, skip_special_tokens=True)
 
 
 def main():

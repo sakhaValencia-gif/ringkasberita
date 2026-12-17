@@ -12,7 +12,7 @@ from app.metrics import install_metrics
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     base_url = os.getenv("MODEL_SERVICE_URL", "http://127.0.0.1:8001")
-    with httpx.Client(base_url=base_url, timeout=60.0) as client:
+    with httpx.Client(base_url=base_url, timeout=httpx.Timeout(180.0, connect=5.0)) as client:
         app.state.client = client
         yield
 
